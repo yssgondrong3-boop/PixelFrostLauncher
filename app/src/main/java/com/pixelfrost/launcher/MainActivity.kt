@@ -1,6 +1,9 @@
 package com.pixelfrost.launcher
 
+import android.app.WallpaperManager
 import android.os.Bundle
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -88,6 +91,17 @@ private fun LauncherScreen() {
     }
     val appsByPkg = remember(apps) { apps.associateBy { it.packageName } }
 
+    val wallpaper by produceState<ImageBitmap?>(initialValue = null) {
+        value = withContext(Dispatchers.IO) {
+            runCatching {
+                WallpaperManager.getInstance(context)
+                    .drawable
+                    ?.toBitmap(width = 720, height = 1600)
+                    ?.asImageBitmap()
+            }.getOrNull()
+        }
+    }
+
     var stored by remember { mutableStateOf(HomeLayoutStore.loadLayout(context)) }
     var hidden by remember { mutableStateOf(HomeLayoutStore.loadHidden(context)) }
     var showDrawer by remember { mutableStateOf(false) }
@@ -168,6 +182,15 @@ private fun LauncherScreen() {
                 .hazeSource(hazeState)
                 .background(Color(0xFF1B2238)),
         ) {
+            wallpaper?.let { bitmap ->
+                Image(
+                    bitmap = bitmap,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+            if (wallpaper == null) {
             Box(
                 Modifier
                     .align(Alignment.TopStart)
@@ -191,6 +214,7 @@ private fun LauncherScreen() {
                     .clip(CircleShape)
                     .background(Color(0xFF1D9E75)),
             )
+            }
         }
 
         HomeGrid(
