@@ -93,12 +93,15 @@ private fun LauncherScreen() {
 
     val wallpaper by produceState<ImageBitmap?>(initialValue = null) {
         value = withContext(Dispatchers.IO) {
-            runCatching {
+            val result = runCatching {
                 WallpaperManager.getInstance(context)
                     .drawable
                     ?.toBitmap(width = 720, height = 1600)
                     ?.asImageBitmap()
-            }.getOrNull()
+            }
+            result.onFailure { android.util.Log.e("PixelFrost", "wallpaper gagal", it) }
+            android.util.Log.i("PixelFrost", "wallpaper kosong=${result.getOrNull() == null}")
+            result.getOrNull()
         }
     }
 
