@@ -78,7 +78,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-
 @Composable
 private fun LauncherScreen() {
     val context = LocalContext.current
@@ -294,26 +293,8 @@ private fun LauncherScreen() {
                     Spacer(modifier = Modifier.height(12.dp))
                     LazyVerticalGrid(
                         columns = GridCells.Fixed(4),
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        items(
-                            openFolder.packages.mapNotNull { appsByPkg[it] },
-                            key = { it.packageName },
-                        ) { app ->
-                            AppTile(
-                                app = app,
-                                onClick = { launch(app.packageName) },
-                                onLongClick = { removeFromFolder(openFolder.id, app.packageName) },
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
+                        modifier = Modifier.weight(1f)
+                        @Composable
 private fun HomeGrid(
     entries: List<HomeEntry>,
     appsByPkg: Map<String, AppInfo>,
@@ -532,7 +513,7 @@ private fun buildLayout(
     val placed = mutableSetOf<String>()
 
     for (entry in stored) {
-        whenentry) {
+        when (entry) {
             is HomeEntry.App -> {
                 if (entry.packageName in usable) {
                     result.add(entry)
